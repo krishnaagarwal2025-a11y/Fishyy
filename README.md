@@ -1,4 +1,4 @@
-# InternRadar
+# Fishyy
 
 A local internship and job tracker for Node.js 24. The server only listens on the loopback address. Do not expose this build to the internet.
 
