@@ -1,0 +1,11 @@
+node_modules/
+.fullerenes/
+.fishyy-assets/
+.fishyy-access
+.wrangler/
+.env*
+!.env.example
+*.log
+TinyFish_GDG_Bounty.pdf
+
+.radar.sqlite*

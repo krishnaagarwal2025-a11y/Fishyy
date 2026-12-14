@@ -1,0 +1,18 @@
+{
+  "name": "fishyy",
+  "main": "cloudflare.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": { "RADAR_EXTERNAL_CALLS_PAUSED": "1", "RADAR_SEARCH_ENABLED": "1" },
+  "preview_urls": false,
+  "assets": {
+    "directory": ".fishyy-assets",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "TRACKER", "class_name": "Tracker" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tracker"] }],
+}
