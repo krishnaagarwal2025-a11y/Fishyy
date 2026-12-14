@@ -12,16 +12,33 @@ const backend = createBackend({
 setInterval(() => backend.tick(), 900000).unref();
 export { board } from "./backend.mjs";
 const origins = "http://127.0.0.1:" + port;
+const routes = {
+  "/": "/index.html",
+  "/discover": "/discover.html",
+  "/tracker": "/tracker.html",
+  "/insights": "/insights.html",
+  "/sources": "/sources.html",
+  "/profile": "/profile.html",
+};
 const allowed = new Set([
   "/matching.mjs",
   "/index.html",
+  "/discover.html",
+  "/tracker.html",
+  "/insights.html",
+  "/sources.html",
+  "/profile.html",
   "/style.css",
   "/app.mjs",
+  "/shell.mjs",
+  "/preview.mjs",
+  "/theme.mjs",
   "/sources.mjs",
 ]);
 export const server = http.createServer(async (req, res) => {
   if (req.headers.host !== "127.0.0.1:" + port) return res.writeHead(403).end();
-  const path = req.url === "/" ? "/index.html" : req.url;
+  const pathname = req.url.split("?")[0];
+  const path = routes[pathname] || pathname;
   const icon = /^\/icons\/[a-z-]+\.svg$/.test(path);
   if (req.method !== "GET" || (!allowed.has(path) && !icon))
     return backend.handle(req, res, origins);

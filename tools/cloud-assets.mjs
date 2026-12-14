@@ -1,9 +1,20 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
-const files = [
+const htmlFiles = [
   "index.html",
+  "discover.html",
+  "tracker.html",
+  "insights.html",
+  "sources.html",
+  "profile.html",
+];
+const files = [
+  ...htmlFiles,
   "style.css",
   "app.mjs",
+  "shell.mjs",
+  "preview.mjs",
+  "theme.mjs",
   "sources.mjs",
   "matching.mjs",
 ];
@@ -27,7 +38,7 @@ const icons = new Set([
 ]);
 await mkdir(".fishyy-assets/icons", { recursive: true });
 for (const file of files) {
-  if (file === "index.html") {
+  if (file.endsWith(".html")) {
     const html = await readFile(file, "utf8");
     await writeFile(
       ".fishyy-assets/" + file,
@@ -37,7 +48,7 @@ for (const file of files) {
   }
   await copyFile(file, ".fishyy-assets/" + file);
 }
-for (const file of ["app.mjs", "index.html"]) {
+for (const file of [...htmlFiles, "app.mjs", "shell.mjs", "preview.mjs"]) {
   const source = await readFile(file, "utf8");
   for (const [, icon] of source.matchAll(/\/icons\/([a-z-]+)\.svg/g))
     icons.add(icon);

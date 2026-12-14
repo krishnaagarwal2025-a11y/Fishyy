@@ -8,14 +8,13 @@ const security = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
-const unlockPage = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fishyy</title><link rel="stylesheet" href="/style.css"><main class="wrap"><section class="hero"><h1>Fishyy</h1></section><form class="panel" method="post" action="/unlock"><label>Workspace access code<input name="code" type="password" required autofocus></label><button class="primary">Open tracker</button></form></main></html>`;
+const unlockPage = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fishyy</title><link rel="stylesheet" href="/style.css"><main class="wrap"><section class="hero"><h1>Fishyy</h1></section><form class="panel" method="post" action="/unlock"><label>TinyFish wallet access code<input name="code" type="password" required autofocus></label><button class="primary">Enable wallet features</button></form></main></html>`;
 const digest = (value) => createHash("sha256").update(value).digest();
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!env.FISHYY_ACCESS_CODE)
-      return new Response("Fishyy setup pending", { status: 503 });
+
     const token = digest("Fishyy cookie " + env.FISHYY_ACCESS_CODE).toString(
       "hex",
     );
@@ -23,8 +22,22 @@ export default {
       .get("cookie")
       ?.match(/(?:^|; *)fishyy=([a-f0-9]{64})(?:;|$)/)?.[1];
     const authorized =
-      cookie && timingSafeEqual(Buffer.from(cookie), Buffer.from(token));
-    if (request.method === "POST" && url.pathname === "/unlock") {
+      env.FISHYY_ACCESS_CODE &&
+      cookie &&
+      timingSafeEqual(Buffer.from(cookie), Buffer.from(token));
+    if (
+      request.method === "GET" &&
+      url.pathname === "/unlock" &&
+      env.FISHYY_ACCESS_CODE
+    )
+      return new Response(unlockPage, {
+        headers: { ...security, "Content-Type": "text/html; charset=utf-8" },
+      });
+    if (
+      request.method === "POST" &&
+      url.pathname === "/unlock" &&
+      env.FISHYY_ACCESS_CODE
+    ) {
       if (request.headers.get("origin") !== url.origin)
         return new Response(null, { status: 403 });
       const size = Number(request.headers.get("content-length"));
@@ -45,22 +58,11 @@ export default {
         },
       });
     }
-    if (
-      request.method === "GET" &&
-      (authorized || url.pathname === "/style.css") &&
-      url.pathname !== "/status"
-    ) {
+    if (request.method === "GET" && url.pathname !== "/status") {
       const asset = await env.ASSETS.fetch(request);
       return new Response(asset.body, {
         status: asset.status,
         headers: { ...Object.fromEntries(asset.headers), ...security },
-      });
-    }
-    if (!authorized) {
-      if (url.pathname !== "/" || request.method !== "GET")
-        return new Response(null, { status: 403, headers: security });
-      return new Response(unlockPage, {
-        headers: { ...security, "Content-Type": "text/html; charset=utf-8" },
       });
     }
     if (
@@ -75,7 +77,12 @@ export default {
         { error: "External calls are suspended." },
         { status: 503, headers: security },
       );
-    return env.TRACKER.getByName("fishyy").fetch(request);
+    const headers = new Headers(request.headers);
+    headers.delete("x-fishyy-wallet");
+    if (authorized) headers.set("x-fishyy-wallet", "1");
+    return env.TRACKER.getByName("fishyy").fetch(
+      new Request(request, { headers }),
+    );
   },
 };
 

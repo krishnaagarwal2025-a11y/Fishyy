@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "vars": { "RADAR_EXTERNAL_CALLS_PAUSED": "1", "RADAR_SEARCH_ENABLED": "1" },
+  "vars": { "RADAR_EXTERNAL_CALLS_PAUSED": "0", "RADAR_SEARCH_ENABLED": "1" },
   "preview_urls": false,
   "assets": {
     "directory": ".fishyy-assets",

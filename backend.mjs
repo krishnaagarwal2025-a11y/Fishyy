@@ -491,12 +491,14 @@ export function createBackend({
         "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
       );
       res.setHeader("Cache-Control", "no-store");
+      const walletAccess = !secure || req.headers["x-fishyy-wallet"] === "1";
       if (path === "/status")
         return res.end(
           JSON.stringify({
             fish: !!fish,
             owner: user(req),
             externalCallsPaused,
+            walletAccess,
           }),
         );
       if (
@@ -512,6 +514,19 @@ export function createBackend({
           if (raw.length > limit) return res.writeHead(413).end();
         }
         const p = JSON.parse(raw);
+        if (
+          !walletAccess &&
+          (path === "/monitor" ||
+            path === "/watch" ||
+            (path === "/verify" && p.action === "agent"))
+        )
+          return res
+            .writeHead(403, { "Content-Type": "application/json" })
+            .end(
+              JSON.stringify({
+                error: "Wallet access is required for this feature.",
+              }),
+            );
         if (path === "/monitor") {
           const name = user(req);
           if (test && name && name === p.owner && p.action === "status")
@@ -593,7 +608,10 @@ export function createBackend({
           busy = true;
           try {
             res.writeHead(200, { "Content-Type": "application/x-ndjson" });
-            await search(p, res);
+            await search(
+              { ...p, autoAgent: walletAccess && p.autoAgent === true },
+              res,
+            );
           } finally {
             busy = false;
           }
