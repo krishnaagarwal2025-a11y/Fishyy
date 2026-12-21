@@ -5,7 +5,7 @@
   },
   "devDependencies": {
     "fullerenes": "0.1.4",
-    "playwright-core": "^1.66.0",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
     "wrangler": "4.173.1"
   },
