@@ -7,7 +7,7 @@
     "fullerenes": "0.1.4",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.3",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "scripts": {
     "deploy:cloudflare": "node tools/deploy-cloudflare.mjs",
